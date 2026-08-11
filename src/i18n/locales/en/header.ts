@@ -29,5 +29,7 @@ export const headerEN = () => ({
   theme_pink: "Pink",
   theme_slate: "Minimalist",
   loading_fallback: "Loading . . .",
-  toolpipColor: "Change theme color"
+  toolpipColor: "Change theme color",
+  showParticles: "Show particles",
+  hideParticles: "Hide particles"
 });

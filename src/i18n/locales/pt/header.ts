@@ -31,5 +31,7 @@ export const headerPT = () => ({
   theme_pink: "Rosa",
   theme_slate: "Minimalista",
    loading_fallback: "Carregando . . .",
-   toolpipColor: "Mudar cor do tema"
+   toolpipColor: "Mudar cor do tema",
+   showParticles: "Mostrar partículas",
+   hideParticles: "Ocultar partículas"
 });

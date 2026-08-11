@@ -29,6 +29,8 @@ export const headerES = () => ({
   theme_pink: "Rosa",
   theme_slate: "Minimalista",
   loading_fallback: "Cargando . . .",
-  toolpipColor: "Cambiar el color del tema"
+  toolpipColor: "Cambiar el color del tema",
+  showParticles: "Activar partículas",
+  hideParticles: "Desactivar partículas"
   
 });

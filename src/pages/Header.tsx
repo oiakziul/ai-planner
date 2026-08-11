@@ -16,6 +16,10 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import InteractiveHoverButton from "@/components/shadcn-space/button/button-19";
+interface HeaderProps {
+  onToggleParticles?: () => void;
+  isParticlesActive?: boolean;
+}
 
 const navLinks: { to: string; labelKey: string; icon: LucideIcon }[] = [
   { to: "/", labelKey: "Início", icon: HomeIcon },
@@ -72,7 +76,7 @@ const globalStyles = `
   }
 `;
 
-export const Header: React.FC = () => {
+export const Header: React.FC<HeaderProps> = ({ onToggleParticles, isParticlesActive = true }) => {
   const { t, i18n } = useTranslation("header");
   const location = useLocation();
   const navigate = useNavigate();
@@ -114,15 +118,15 @@ export const Header: React.FC = () => {
 
   useEffect(() => {
     const activeLang = i18n.language?.split("-")[0] || "pt";
-    
+
     document.documentElement.setAttribute("lang", activeLang);
 
     // Altera dinamicamente o título da aba do navegador em tempo real
-    document.title = activeLang === "en" 
-      ? "AI Planner - Financial Intelligence" 
+    document.title = activeLang === "en"
+      ? "AI Planner - Financial Intelligence"
       : activeLang === "es"
-      ? "AI Planner - Inteligencia Financiera"
-      : "AI Planner - Inteligência Financeira";
+        ? "AI Planner - Inteligencia Financiera"
+        : "AI Planner - Inteligência Financeira";
   }, [i18n.language]);
 
   const supportedLanguages = [
@@ -145,14 +149,14 @@ export const Header: React.FC = () => {
     "z-50 rounded-[1.75rem] fixed top-4 left-0 right-0",
     "transition-all duration-500 ease-in-out font-sans select-none",
     "ring-1 ring-black/5 border",
-    isAtTop 
-      ? "opacity-100 translate-y-0" 
+    isAtTop
+      ? "opacity-100 translate-y-0"
       : "opacity-0 translate-y-[-150%] pointer-events-none",
     isScrolled
       ? "h-14 shadow-md bg-card/80 backdrop-blur-xl border-border"
       : "h-16 shadow-lg bg-card/90 backdrop-blur-xl border-border/70"
   );
-  
+
   const rightSectionClasses = cn("flex items-center gap-3.5 sm:gap-4 md:gap-5");
   const verticalDividerClass = cn(
     "h-5 w-px bg-linear-to-b from-transparent via-border to-transparent shrink-0"
@@ -193,15 +197,15 @@ export const Header: React.FC = () => {
     "outline-none focus-visible:ring-2 focus-visible:ring-primary/50",
     isMenuOpen && "bg-accent"
   );
-  const menuLabelTextClass = cn("hidden sm:block text-xs md:text-[16px] w-[64px] text-center"); 
-  
+  const menuLabelTextClass = cn("hidden sm:block text-xs md:text-[16px] w-[64px] text-center");
+
   const menuDropdownClasses = cn(dropdownBaseClasses, "left-0 right-auto w-52 p-0");
   const menuListClasses = cn("p-1.5 space-y-0.5");
   const getMenuItemClasses = (active: boolean) => cn(
     "flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition-all duration-150",
     "outline-none focus-visible:ring-2 focus-visible:ring-primary/50",
-    active 
-      ? "bg-primary/10 text-primary font-semibold" 
+    active
+      ? "bg-primary/10 text-primary font-semibold"
       : "text-foreground/80 hover:bg-accent hover:text-accent-foreground"
   );
 
@@ -232,10 +236,10 @@ export const Header: React.FC = () => {
   const getDesktopBtnClasses = (active: boolean) => cn(
     "shadow-sm active:scale-95 ring transition-all",
     "h-10 py-0 text-sm flex items-center justify-center",
-    "w-[155px]", 
+    "w-[155px]",
     "[&_svg]:h-5 [&_svg]:w-5",
-    active 
-      ? "ring-primary/30 bg-primary/5 text-foreground font-semibold shadow-xs" 
+    active
+      ? "ring-primary/30 bg-primary/5 text-foreground font-semibold shadow-xs"
       : "ring-ring/50 text-foreground"
   );
 
@@ -267,38 +271,45 @@ export const Header: React.FC = () => {
       <style dangerouslySetInnerHTML={{ __html: globalStyles }} />
 
       <header className={headerWrapperClasses}>
-        
-        {/* LOGO */}
-        <Link to="/" className={logoLinkClasses}>
-          <img 
-            src="/logo192.png" 
-            alt="Logo" 
-            className={logoImgClasses} 
+        {/* LIGA/DESLIGA OS DIAMANTES */}
+        <button
+          type="button"
+          onClick={onToggleParticles}
+          title={isParticlesActive ? t("hideParticles", "Ocultar partículas") : t("showParticles", "Mostrar partículas")}
+          className={cn(
+            logoLinkClasses,
+            "cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-primary/50 rounded-lg p-1 transition-transform active:scale-95"
+          )}
+        >
+          <img
+            src="/logo192.png"
+            alt="Logo AI Planner"
+            className={logoImgClasses}
           />
           <span className={logoTextClasses}>
             AI Planner
           </span>
-        </Link>
+        </button>
 
         {/* LADO DIREITO (CONTROLES E NAVEGAÇÃO) */}
         <div className={rightSectionClasses}>
-          
+
           {/* MENU PÁGINAS */}
           <div className="relative" ref={menuRef}>
-            <button 
-              onClick={() => setIsMenuOpen(!isMenuOpen)} 
-              aria-expanded={isMenuOpen} 
+            <button
+              onClick={() => setIsMenuOpen(!isMenuOpen)}
+              aria-expanded={isMenuOpen}
               className={menuTriggerBtn}
             >
               <Menu className="h-4 w-4 shrink-0" />
               <span className={menuLabelTextClass}>
                 {t("nav_pages", "Páginas")}
               </span>
-              <ChevronDown 
+              <ChevronDown
                 className={cn(
-                  "h-3.5 w-3.5 shrink-0 text-muted-foreground transition-transform", 
+                  "h-3.5 w-3.5 shrink-0 text-muted-foreground transition-transform",
                   isMenuOpen && "rotate-180"
-                )} 
+                )}
               />
             </button>
 
@@ -309,34 +320,34 @@ export const Header: React.FC = () => {
                     {t("label_navigation", "Navegação")}
                   </p>
                 </div>
-                
+
                 <ul className={menuListClasses}>
                   {navLinks.map((link) => {
                     const isActive = path === link.to || (link.to !== "/" && path.startsWith(link.to));
                     const Icon = link.icon;
                     return (
                       <li key={link.to}>
-                        <Link 
-                          to={link.to} 
-                          onClick={() => setIsMenuOpen(false)} 
+                        <Link
+                          to={link.to}
+                          onClick={() => setIsMenuOpen(false)}
                           className={getMenuItemClasses(isActive)}
                         >
-                          <Icon 
+                          <Icon
                             className={cn(
-                              "h-4 w-4 shrink-0 transition-colors", 
+                              "h-4 w-4 shrink-0 transition-colors",
                               isActive ? "text-primary" : "text-muted-foreground"
-                            )} 
+                            )}
                           />
                           <span className="flex-1 truncate">
                             {t(link.labelKey, link.labelKey)}
                           </span>
-                          
+
                           {isActive && (
-                            <span 
+                            <span
                               className={activeDotClass.replace(
-                                '-bottom-1.5 left-1/2 -translate-x-1/2', 
+                                '-bottom-1.5 left-1/2 -translate-x-1/2',
                                 'relative left-0 bottom-0'
-                              )} 
+                              )}
                             />
                           )}
                         </Link>
@@ -352,10 +363,10 @@ export const Header: React.FC = () => {
 
           {/* PALETA DE CORES */}
           <div className="relative" ref={colorRef}>
-            <button 
-              onClick={() => setIsColorOpen(!isColorOpen)} 
-              aria-expanded={isColorOpen} 
-              className={colorTriggerBtnClass} 
+            <button
+              onClick={() => setIsColorOpen(!isColorOpen)}
+              aria-expanded={isColorOpen}
+              className={colorTriggerBtnClass}
               title={t('toolpipColor')}
             >
               <ColorWheelIcon className={colorWheelIconClasses} />
@@ -371,18 +382,18 @@ export const Header: React.FC = () => {
                     {currentThemeMeta ? t(currentThemeMeta.nameKey, currentThemeMeta.nameKey) : ""}
                   </span>
                 </div>
-                
+
                 <div className={themeGridClasses}>
                   {THEME_OPTIONS.map((theme) => {
                     const isActive = colorTheme === theme.id;
                     return (
-                      <button 
-                        key={theme.id} 
-                        onClick={() => { 
-                          setColorTheme(theme.id); 
-                          setIsColorOpen(false); 
-                        }} 
-                        className={getThemeBtnClasses(isActive)} 
+                      <button
+                        key={theme.id}
+                        onClick={() => {
+                          setColorTheme(theme.id);
+                          setIsColorOpen(false);
+                        }}
+                        className={getThemeBtnClasses(isActive)}
                         title={t(theme.nameKey, theme.nameKey)}
                       >
                         <span className={cn("h-4.5 w-4.5 rounded-full block", theme.dotClass)} />
@@ -399,9 +410,9 @@ export const Header: React.FC = () => {
 
           {/* IDIOMA */}
           <div className="relative" ref={langRef}>
-            <button 
-              onClick={() => setIsLangOpen(!isLangOpen)} 
-              aria-expanded={isLangOpen} 
+            <button
+              onClick={() => setIsLangOpen(!isLangOpen)}
+              aria-expanded={isLangOpen}
               className={getIconTriggerClass(isLangOpen)}
             >
               {currentLang.flag}
@@ -414,36 +425,36 @@ export const Header: React.FC = () => {
                     {t("label_language", "Idioma")}
                   </p>
                 </div>
-                
+
                 {supportedLanguages.map((lang) => {
                   const isActive = i18n.language.split("-")[0] === lang.code;
                   return (
-                    <li 
-                      key={lang.code} 
-                      tabIndex={0} 
-                      onClick={() => { 
-                        i18n.changeLanguage(lang.code); 
-                        setIsLangOpen(false); 
-                      }} 
-                      onKeyDown={(e) => { 
-                        if (e.key === "Enter") { 
-                          i18n.changeLanguage(lang.code); 
-                          setIsLangOpen(false); 
-                        } 
-                      }} 
+                    <li
+                      key={lang.code}
+                      tabIndex={0}
+                      onClick={() => {
+                        i18n.changeLanguage(lang.code);
+                        setIsLangOpen(false);
+                      }}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") {
+                          i18n.changeLanguage(lang.code);
+                          setIsLangOpen(false);
+                        }
+                      }}
                       className={getLangItemClasses(isActive)}
                     >
                       {lang.flag}
                       <span className="font-medium">
                         {lang.name}
                       </span>
-                      
+
                       {isActive && (
-                        <span 
+                        <span
                           className={activeDotClass.replace(
-                            '-bottom-1.5 left-1/2 -translate-x-1/2', 
+                            '-bottom-1.5 left-1/2 -translate-x-1/2',
                             'ml-auto relative left-0 bottom-0'
-                          )} 
+                          )}
                         />
                       )}
                     </li>
@@ -455,34 +466,34 @@ export const Header: React.FC = () => {
 
           {/* MODO ESCURO/CLARO */}
           <div className="flex items-center justify-center h-9 shrink-0">
-            <AnimatedThemeToggler 
-              variant="circle" 
-              duration={500} 
+            <AnimatedThemeToggler
+              variant="circle"
+              duration={500}
             />
           </div>
 
           {/* BOTÕES DESKTOP */}
           <div className={desktopNavWrapper}>
             <div className={verticalDividerClass} />
-            
+
             <div className="relative">
-              <InteractiveHoverButton 
-                icon={ChartNoAxesCombined} 
-                nome={t("nav_plan", "Planejar")} 
-                onClick={() => navigate("/")} 
-                className={getDesktopBtnClasses(isPlanejarActive)} 
+              <InteractiveHoverButton
+                icon={ChartNoAxesCombined}
+                nome={t("nav_plan", "Planejar")}
+                onClick={() => navigate("/")}
+                className={getDesktopBtnClasses(isPlanejarActive)}
               />
-              
+
             </div>
-            
+
             <div className="relative">
-              <InteractiveHoverButton 
-                icon={Clock} 
-                nome={t("nav_history", "Histórico")} 
-                onClick={() => navigate("/historico")} 
-                className={getDesktopBtnClasses(isHistoricoActive)} 
+              <InteractiveHoverButton
+                icon={Clock}
+                nome={t("nav_history", "Histórico")}
+                onClick={() => navigate("/historico")}
+                className={getDesktopBtnClasses(isHistoricoActive)}
               />
-         
+
             </div>
           </div>
         </div>
@@ -492,31 +503,31 @@ export const Header: React.FC = () => {
       {/* DOCK MOBILE (BARRA INFERIOR DE NAVEGAÇÃO) */}
       <div className={mobileDockWrapper}>
         <div className={mobileDockContainer}>
-          
-          <div 
+
+          <div
             className={cn(
               "absolute -top-px left-6 right-6 h-px",
               "bg-linear-to-r from-transparent via-primary/60 to-transparent"
-            )} 
+            )}
           />
-          
+
           <div className="relative flex-1">
-            <InteractiveHoverButton 
-              icon={ChartNoAxesCombined} 
-              nome={t("nav_plan", "Planejar")} 
-              onClick={() => navigate("/")} 
-              className={getMobileBtnClasses(isPlanejarActive)} 
+            <InteractiveHoverButton
+              icon={ChartNoAxesCombined}
+              nome={t("nav_plan", "Planejar")}
+              onClick={() => navigate("/")}
+              className={getMobileBtnClasses(isPlanejarActive)}
             />
           </div>
-          
+
           <div className={verticalDividerClass} />
-          
+
           <div className="relative flex-1">
             <InteractiveHoverButton
               icon={Clock}
               nome={t("nav_history", "Histórico")}
               onClick={() => navigate("/historico")}
-              className={getMobileBtnClasses(isHistoricoActive)} 
+              className={getMobileBtnClasses(isHistoricoActive)}
             />
           </div>
 
